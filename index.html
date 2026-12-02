@@ -1,0 +1,1030 @@
+<title>Doris Duke Foundation Funder Network</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+<style>
+  /* Layout: one centered column. A header, a toolbar, a legend, the network, a detail line, then an optional table view. */
+  :root {
+    --bg: #fbfbfc;
+    --panel: #f0f2f4;
+    --fg: #1b1f24;
+    --muted: #59626d;
+    --line: #d5d9de;
+    --edge: #7d8793;
+    --edge-line: #525c68;
+    --stage: #e8efe9;
+    --node-stroke: #000;
+    --accent: #0b5cad;
+    /* Colorblind-safe trio (blue, orange, magenta); checked for red-green (protan, deutan) and blue-yellow (tritan) separation */
+    --c-arts: #0072b2;
+    --c-child: #c97500;
+    --c-env: #c97500;
+    --c-med: #a8326e;
+    --t-arts: #0072b2; --t-env: #9a5700; --t-med: #a8326e;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171a; --panel: #1f2428; --fg: #e8eaed; --muted: #a3abb5; --line: #333a41; --edge: #8a949f; --edge-line: #8a949f; --stage: #14171a; --node-stroke: #e8eaed; --accent: #6db3f2;
+      --c-arts: #4d9de0; --c-child: #d4871a; --c-env: #d4871a; --c-med: #e0607e; --t-arts: #4d9de0; --t-env: #d4871a; --t-med: #e0607e;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171a; --panel: #1f2428; --fg: #e8eaed; --muted: #a3abb5; --line: #333a41; --edge: #8a949f; --edge-line: #8a949f; --stage: #14171a; --node-stroke: #e8eaed; --accent: #6db3f2;
+    --c-arts: #4d9de0; --c-child: #d4871a; --c-env: #d4871a; --c-med: #e0607e; --t-arts: #4d9de0; --t-env: #d4871a; --t-med: #e0607e;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px 40px;
+  }
+  .wrap { max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header { text-align: center; padding: 8px 0 6px; }
+  h1 { margin: 0; font-size: clamp(1.9rem, 4.2vw, 2.9rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+  .lede { margin: 12px 0 0; text-align: left; color: var(--muted); max-width: 100ch; font-size: .714rem; line-height: 1.55; font-style: italic; text-wrap: pretty; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+  .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .stat { background: var(--panel); border-radius: 6px; padding: 8px 12px; font-variant-numeric: tabular-nums; }
+  .stat b { font-weight: 600; }
+  button.stat { font: inherit; color: var(--fg); cursor: pointer; border: 1px solid var(--line); min-height: 40px; }
+  button.stat:hover { border-color: var(--edge); }
+  button.stat[aria-expanded=true] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+  button.stat .more { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .statwrap { position: relative; }
+  .statpop { position: absolute; z-index: 9; left: 0; top: calc(100% + 8px); width: min(640px, calc(100vw - 32px)); max-height: min(70vh, 560px); display: flex; flex-direction: column;
+    background: var(--bg); color: var(--fg); border: 1px solid var(--edge); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .25); }
+  .statpop .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); }
+  .statpop .pop-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .statpop .pop-head button { min-width: 36px; min-height: 36px; padding: 0; font-size: 18px; line-height: 1; }
+  .statbody { overflow-y: auto; padding: 4px 16px 12px; font-size: 14px; }
+  .statbody .sub { color: var(--muted); font-size: 13px; margin: 10px 0 2px; }
+  .statbody ul { list-style: none; margin: 0; padding: 0; }
+  .statbody li { padding: 8px 0; border-top: 1px solid var(--line); }
+  .statbody li:first-child { border-top: 0; }
+  .statbody li .meta { color: var(--muted); font-size: 13px; display: block; }
+  .statbody li b { font-weight: 600; }
+  .statbody .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .statbody a { color: var(--accent); }
+  button {
+    font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    min-height: 40px; min-width: 40px; padding: 6px 14px; cursor: pointer;
+  }
+  button:hover { border-color: var(--edge); }
+  button[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+  .legend button { display: inline-flex; align-items: center; gap: 8px; }
+  .swatch { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .stage { position: relative; background: var(--stage); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  svg#net { display: block; width: 100%; touch-action: pan-y pinch-zoom; cursor: grab; }
+  svg#net text { font-family: 'Plus Jakarta Sans', var(--font); font-size: 12.5px; font-weight: 600; letter-spacing: .01em; fill: var(--fg); paint-order: stroke; stroke: var(--stage); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  svg#net text.ddf-label { font-weight: 700; font-size: 14px; }
+  .node { cursor: pointer; outline: none; transition: opacity .15s; }
+  .node:focus-visible .ring { stroke: var(--accent); stroke-width: 3px; }
+  .ring { fill: none; stroke: transparent; stroke-width: 3px; }
+  .hit { stroke: transparent; fill: none; cursor: pointer; pointer-events: stroke; }
+  .edge { stroke: var(--edge-line); fill: none; transition: opacity .15s; }
+  .shape { transition: transform .12s; transform-origin: 0 0; }
+  .node:hover .shape, .node:focus-visible .shape { transform: scale(1.18); }
+  .tip {
+    position: absolute; z-index: 5; pointer-events: none; width: max-content; max-width: min(280px, calc(100% - 16px));
+    background: var(--bg); color: var(--fg); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px;
+    font-size: 13px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  }
+  .tip-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .tip-prog { margin: 6px 0 0; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .tip-prog i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+  .tip-ul { margin: 6px 0 0; padding-left: 1.2em; font-weight: 500; }
+  .tip-ul li { margin: 1px 0; }
+  .tip-row { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+  .tip-row span { color: var(--muted); }
+  .tip-row b { font-weight: 600; text-align: right; }
+  .tip-sub { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+  .tip-hint { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-weight: 600; color: var(--muted); }
+  .card { position: absolute; z-index: 6; width: min(340px, calc(100% - 16px)); background: var(--bg); color: var(--fg); border: 1px solid var(--edge);
+    border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.45; box-shadow: 0 6px 20px rgba(0, 0, 0, .22); }
+  .card h2 { margin: 0 36px 6px 0; font-size: 16px; line-height: 1.25; font-weight: 600; }
+  .card .x { position: absolute; top: 6px; right: 6px; min-width: 36px; min-height: 36px; padding: 0; font-size: 18px; line-height: 1; }
+  .card p { margin: 0 0 6px; }
+  .card ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .card li { padding-top: 10px; border-top: 1px solid var(--line); }
+  .card li .meta { color: var(--muted); }
+  .card .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .timeline { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+  .timeline button { min-height: 32px; padding: 3px 12px; font-size: 13px; }
+  .tl-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+  .tl-bar { align-items: center; }
+  .tl-track { --pad: 9px; position: relative; flex: 1; min-width: 220px; height: 48px; }
+  .tl-track > * { --x: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--p, 0)); }
+  .tl-rail, .tl-fill { position: absolute; top: 18px; height: 8px; border-radius: 4px; }
+  .tl-rail { left: 0; right: 0; background: var(--line); }
+  .tl-fill { left: 0; width: var(--x); background: var(--fg); min-width: var(--pad); }
+  .tl-marks, .tl-ticks { position: absolute; inset: 0; pointer-events: none; }
+  .mark { position: absolute; top: 3px; margin-left: var(--o, 0px); left: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--p)); width: 10px; height: 10px; border-radius: 50%;
+    transform: translateX(-50%); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--muted); opacity: .35; }
+  .mark.on { opacity: 1; }
+  .tick { position: absolute; top: 31px; left: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--p)); transform: translateX(-50%); font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tick::before { content: ""; position: absolute; left: 50%; top: -6px; height: 5px; width: 1px; background: var(--muted); }
+  .tl-track input[type=range] { position: absolute; left: 0; right: 0; top: 10px; width: 100%; height: 24px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+  .tl-track input[type=range]::-webkit-slider-runnable-track { height: 24px; background: transparent; }
+  .tl-track input[type=range]::-moz-range-track { height: 24px; background: transparent; }
+  .tl-track input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: var(--bg); border: 3px solid var(--fg); }
+  .tl-track input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 3px solid var(--fg); }
+  .tl-track input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .tl-side { display: flex; gap: 8px; align-items: center; }
+  .tl-read { min-width: 5.5em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pop-wrap { position: relative; margin-top: 12px; }
+  .pop-btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .pop-btn .chev { display: inline-block; transition: transform .15s; }
+  .pop-btn[aria-expanded=true] .chev { transform: rotate(180deg); }
+  .pop { position: absolute; z-index: 7; left: 0; bottom: calc(100% + 8px); width: min(560px, 100%); max-height: min(70vh, 560px); display: flex; flex-direction: column;
+    background: var(--bg); color: var(--fg); border: 1px solid var(--edge); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .25); }
+  .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); }
+  .pop-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .pop-head button { min-width: 36px; min-height: 36px; padding: 0; font-size: 18px; line-height: 1; }
+  .tl-panel { padding: 12px 16px; overflow-y: auto; font-size: 14px; }
+  .tl-panel .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tl-panel .stats span { background: var(--bg); border-radius: 6px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+  .tl-panel h3 { margin: 12px 0 4px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .tl-panel ul { margin: 0; padding-left: 1.2em; }
+  .tl-panel li { margin: 2px 0; }
+  .tl-panel .new { font-weight: 600; }
+  .tl-panel .old { color: var(--muted); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; border: 1px solid var(--fg); border-radius: 4px; padding: 0 5px; margin-right: 4px; }
+  .ring.new { stroke: var(--fg); stroke-dasharray: 3 2; }
+  .brand { position: absolute; right: 12px; bottom: 10px; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding: 8px 10px; border-radius: 6px;
+    background: color-mix(in srgb, var(--stage) 88%, transparent); pointer-events: none; max-width: calc(100% - 24px); }
+  .brand img { display: block; width: 170px; max-width: 100%; height: auto; }
+  .brand em { font-size: 11px; font-style: italic; color: var(--muted); text-align: right; line-height: 1.3; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand img { filter: invert(1); } }
+  :root[data-theme="dark"] .brand img { filter: invert(1); }
+  .hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); background: var(--bg); padding: 2px 6px; border-radius: 4px; }
+  .detail { background: var(--panel); border-radius: 8px; padding: 12px 16px; min-height: 4.5em; }
+  .detail b { font-weight: 600; }
+  .detail ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .key { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; color: var(--muted); font-size: 13px; }
+  .key svg { vertical-align: middle; }
+  .key span.item { display: inline-flex; align-items: center; gap: 8px; }
+  .note { color: var(--muted); font-size: 13px; margin: 0; max-width: 80ch; }
+  .tables { display: flex; flex-direction: column; gap: 24px; }
+  [hidden] { display: none !important; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 600; padding-bottom: 8px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; white-space: nowrap; }
+  td.num, th.num { text-align: right; }
+  a { color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .node, .edge, .shape { transition: none; } .node:hover .shape, .node:focus-visible .shape { transform: none; } }
+  @media (max-width: 520px) { h1 { font-size: 1.75rem; } .lede { font-size: .665rem; } }
+</style>
+
+<main class="wrap">
+  <header>
+    <h1>Doris Duke Foundation Funder Network</h1>
+    <p class="lede">A visual map of the funders that pooled money with the Doris Duke Foundation on shared grant initiatives, sized by endowment and colored by program area. Explore how the network has grown from 2009 to 2026.</p>
+  </header>
+
+  <div class="bar">
+    <div class="statwrap" id="statWrap">
+      <div class="group" id="stats" role="group" aria-label="Summary, select one for details"></div>
+      <div class="statpop" id="statPop" role="dialog" aria-labelledby="statTitle" hidden>
+        <div class="pop-head"><h2 id="statTitle"></h2><button type="button" id="statClose" aria-label="Close details">&times;</button></div>
+        <div class="statbody" id="statBody"></div>
+      </div>
+    </div>
+    <div class="group">
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="zin" aria-label="Zoom in">+</button>
+      <button type="button" id="zout" aria-label="Zoom out">&minus;</button>
+      <button type="button" id="toggle" aria-pressed="false">View as table</button>
+    </div>
+  </div>
+
+  <div class="legend" id="legend" role="group" aria-label="Filter by DDF program"></div>
+
+  <section class="timeline" id="timeline" aria-label="Timeline of grants">
+    <div class="tl-bar">
+      <button type="button" id="play" aria-label="Play timeline">&#9654; Play</button>
+      <div class="tl-track">
+        <div class="tl-rail"></div>
+        <div class="tl-fill" id="tlFill"></div>
+        <div class="tl-marks" id="tlMarks" aria-hidden="true"></div>
+        <input type="range" id="scrub" aria-label="Timeline, drag to choose a date" />
+        <div class="tl-ticks" id="tlTicks" aria-hidden="true"></div>
+      </div>
+      <div class="tl-side"><output id="tlRead" class="tl-read" aria-live="off"></output><button type="button" id="allyears" aria-pressed="true">All years</button></div>
+    </div>
+  </section>
+
+  <div class="split">
+  <section id="graphView" aria-label="Funder network">
+    <div class="stage" id="stage">
+      <svg id="net" role="group" aria-labelledby="netTitle netDesc">
+        <title id="netTitle">Network of funders connected to the Doris Duke Foundation</title>
+        <desc id="netDesc">Each node is a funder. Node size shows each funder’s endowment or total assets on a log scale, so a $23B funder is not 200 times wider than a $100M one. Dashed hollow nodes have no figure. Line width shows the total size of the initiatives that funder shares with DDF. A table view with the same data is available.</desc>
+      </svg>
+      <div class="hint">Hover or tap a funder or a line for details. Drag to pan. Ctrl or &#8984; + scroll to zoom.</div>
+      <div class="brand"><img src="data:image/png;base64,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" alt="Doris Duke Foundation logo" width="170" height="43"><em>Student project, not affiliated with the Doris Duke Foundation.</em></div>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="card" id="card" role="dialog" aria-label="Funder details" hidden></div>
+    </div>
+    <div class="pop-wrap" id="popWrap">
+      <button type="button" class="pop-btn" id="popBtn" aria-expanded="false" aria-controls="pop">Grant Initiatives and Amounts <span class="chev" aria-hidden="true">&#9650;</span></button>
+      <div class="pop" id="pop" role="dialog" aria-labelledby="popTitle" hidden>
+        <div class="pop-head"><h2 id="popTitle">Grant Initiatives and Amounts</h2><button type="button" id="popClose" aria-label="Close grant initiatives">&times;</button></div>
+        <div class="tl-panel" id="tlPanel" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="detail" id="detail" aria-live="polite" style="margin-top:16px"></div>
+    <div class="key" id="key" style="margin-top:16px"></div>
+    <p class="note" style="margin-top:8px">Line width shows the total size of the pooled initiatives a funder shares with DDF, not that funder’s own gift. Two initiatives do not publish a total (Conservation Loan Collaborative, Health Research Collective), so their lines are placeholders. “Health” includes DDF’s Medical Research and Child Well-being work. Think of Us and Challenge Grants program assignments, and Hilton and Aviv in Think of Us, rest on limited sources; the sheet lists each basis.</p>
+    <p class="note" style="margin-top:8px">Pop-ups show each funder&rsquo;s latest endowment figure found. Most figures for newer funders come from IRS Form 990 data (via ProPublica) and are marked secondary source; these are total assets, not endowment. A few funders have no figure: their reason is shown in the table. Where none was reported, total assets are shown and labeled. Figures marked &ldquo;secondary source&rdquo; come from aggregator or reference sites rather than the funder&rsquo;s own report. Decolonizing Wealth Project publishes no endowment figure. The table view links every source.</p>
+  </section>
+  </div>
+
+  <section id="tableView" class="tables" hidden aria-label="Network data as tables">
+    <div class="scroll"><table id="fundersTable"></table></div>
+    <div class="scroll"><table id="initTable"></table></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(function () {
+  var PROG_ORDER = ['arts', 'env', 'med'];
+  var PROG_NAME = { arts: 'Arts', env: 'Nature', med: 'Health' };
+  var PROG_VAR = { arts: 'var(--c-arts)', env: 'var(--c-env)', med: 'var(--c-med)' };
+  var PROG_ANGLE = { arts: 150, env: 270, med: 30 };
+
+  var F = {
+    ford: ['Ford Foundation', 'Ford'], lumina: ['Lumina Foundation', 'Lumina'], kapor: ['Kapor Foundation', 'Kapor'],
+    macarthur: ['John D. and Catherine T. MacArthur Foundation', 'MacArthur'], mellon: ['Mellon Foundation', 'Mellon'],
+    mozilla: ['Mozilla Foundation', 'Mozilla'], omidyar: ['Omidyar Network', 'Omidyar'],
+    packard: ['David and Lucile Packard Foundation', 'Packard'], siegel: ['Siegel Family Endowment', 'Siegel'],
+    hewlett: ['William and Flora Hewlett Foundation', 'Hewlett'], dukeEnd: ['The Duke Endowment', 'Duke Endowment'],
+    aviv: ['Aviv Foundation', 'Aviv'], wtg: ['William T. Grant Foundation', 'W.T. Grant'],
+    casey: ['Annie E. Casey Foundation', 'Casey'], bezos: ['Bezos Family Foundation', 'Bezos Family'],
+    spencer: ['Spencer Foundation', 'Spencer'], alaska: ['Alaska Conservation Foundation', 'Alaska Conservation'],
+    christensen: ['Christensen Fund', 'Christensen'], decolonizing: ['Decolonizing Wealth Project', 'Decolonizing Wealth'],
+    moore: ['Gordon and Betty Moore Foundation', 'Moore'], wyss: ['Wyss Foundation', 'Wyss'],
+    aha: ['American Heart Association', 'Am. Heart Assoc.'], bwf: ['Burroughs Wellcome Fund', 'Burroughs Wellcome'],
+    templeton: ['John Templeton Foundation', 'Templeton'], ritaallen: ['Rita Allen Foundation', 'Rita Allen'],
+    walder: ['Walder Foundation', 'Walder'],
+    g7: ["7G Foundation", "7G"],
+    gottlieb: ["Adolph and Esther Gottlieb Foundation", "Gottlieb"],
+    amazonlit: ["Amazon Literary Partnership", "Amazon Literary"],
+    warhol: ["Andy Warhol Foundation for the Visual Arts", "Warhol"],
+    arison: ["Arison Arts Foundation", "Arison"],
+    tremaine: ["Emily Hall Tremaine Foundation", "Tremaine"],
+    frankenthaler: ["Helen Frankenthaler Foundation", "Frankenthaler"],
+    jerome: ["Jerome Foundation", "Jerome"],
+    jmitchell: ["Joan Mitchell Foundation", "Joan Mitchell"],
+    knight: ["Knight Foundation", "Knight"],
+    kraus: ["Kraus Family Foundation", "Kraus"],
+    neiman: ["LeRoy Neiman and Janet Byrne Neiman Foundation", "Neiman"],
+    metabolic: ["Metabolic Studio", "Metabolic Studio"],
+    mikekelley: ["Mike Kelley Foundation for the Arts", "Mike Kelley"],
+    osf: ["Open Society Foundations", "Open Society"],
+    pritzkerpucker: ["Pritzker Pucker Family Foundation", "Pritzker Pucker"],
+    salomon: ["Richard Salomon Family Foundation", "Salomon"],
+    rauschenberg: ["Robert Rauschenberg Foundation", "Rauschenberg"],
+    hostetler: ["Sue Hostetler and Beau Wrigley Family Foundation", "Hostetler-Wrigley"],
+    teiger: ["Teiger Foundation", "Teiger"],
+    wallace: ["Wallace Foundation", "Wallace"],
+    dekooning: ["Willem de Kooning Foundation", "de Kooning"],
+    auchincloss: ["Lily Auchincloss Foundation", "Auchincloss"],
+    dewittstern: ["DeWitt Stern", "DeWitt Stern"],
+    imperfect: ["Imperfect Family Foundation", "Imperfect Family"],
+    kinkade: ["Kinkade Family Foundation", "Kinkade"],
+    schneemann: ["Carolee Schneemann Foundation", "Schneemann"],
+    tawney: ["Lenore G. Tawney Foundation", "Tawney"],
+    altman: ["Altman Foundation", "Altman"],
+    bloomberg: ["Bloomberg Philanthropies", "Bloomberg"],
+    cummings: ["Nathan Cummings Foundation", "Nathan Cummings"],
+    deutsche: ["Deutsche Bank Americas Foundation", "Deutsche Bank"],
+    ddfislamic: ["Doris Duke Foundation for Islamic Art", "DD Fdn Islamic Art"],
+    boothferris: ["Booth Ferris Foundation", "Booth Ferris"],
+    gilman: ["Howard Gilman Foundation", "Gilman"],
+    mertzgilmore: ["Mertz Gilmore Foundation", "Mertz Gilmore"],
+    gia: ["Grantmakers in the Arts", "Grantmakers in Arts"],
+    lambent: ["Lambent Foundation", "Lambent"],
+    miranda: ["Miranda Family Fund", "Miranda"],
+    nyct: ["New York Community Trust", "NY Community Trust"],
+    niarchos: ["Stavros Niarchos Foundation", "Niarchos"],
+    rbf: ["Rockefeller Brothers Fund", "Rockefeller Bros."],
+    surdna: ["Surdna Foundation", "Surdna"],
+    tisch: ["Laurie M. Tisch Illumination Fund", "Tisch"],
+    grousemont: ["Grousemont Foundation", "Grousemont"],
+    jmkaplan: ["J.M. Kaplan Fund", "Kaplan Fund"],
+    rlf: ["Resources Legacy Fund", "Resources Legacy"],
+    rewild: ["Re:wild", "Re:wild"],
+    walton: ["Walton Family Foundation", "Walton"],
+    water: ["Water Foundation", "Water Fdn"],
+    wilburforce: ["Wilburforce Foundation", "Wilburforce"],
+    ejk: ["EJK Foundations", "EJK"],
+    acs: ["American Cancer Society", "Am. Cancer Soc."],
+    dana: ["Dana Foundation", "Dana"],
+    donaghue: ["Donaghue Foundation", "Donaghue"],
+    prebys: ["Conrad Prebys Foundation", "Prebys"],
+    robertson: ["Robertson Foundation", "Robertson"],
+    komen: ["Susan G. Komen", "Komen"],
+    hilton: ["Conrad N. Hilton Foundation", "Hilton"]
+  };
+
+  // amt = size in $ millions, used for line width. Sources are in the "DDF Pooled Funds" sheet.
+  var INITS = [
+    {"id": "hai", "name": "Humanity AI", "prog": "arts", "ddfprog": "Arts (Humanity AI)", "amt": 500, "label": "$500M over five years", "when": "Oct 2025", "funders": ["ford", "lumina", "kapor", "macarthur", "mellon", "mozilla", "omidyar", "packard", "siegel"], "url": "https://www.macfound.org/press/press-releases/humanity-ai-commits-500-million-to-build-a-people-centered-future-for-ai", "basis": "Funder list in the MacArthur press release; RPA is fiscal sponsor", "note": "Stated by professor as example. About $18M+ in pooled grants announced May 2026."},
+    {"id": "amt", "name": "Artists Make Technology", "prog": "arts", "ddfprog": "Arts (Performing Arts)", "amt": 6.5, "label": "$6.5M committed so far", "when": "Jan 2026", "funders": ["mozilla", "hewlett", "ford", "macarthur"], "url": "https://www.dorisduke.org/news/doris-duke-foundation-and-mozilla-foundation-announce-usd6-5m-commitment-to-ensure-performing-artists-are-at-the-center-of-technology-innovation", "basis": "DDF announcement", "note": "DDF page names DDF, Mozilla, Hewlett, Ford; Mozilla page also names MacArthur (check)."},
+    {"id": "perf", "name": "Performing arts technology grants", "prog": "arts", "ddfprog": "Arts (Performing Arts)", "amt": 4, "label": "More than $4M", "when": "Jul 2026", "funders": ["ford"], "url": "https://www.dorisduke.org/news/doris-duke-foundation-announces-new-grants-supporting-technology-infrastructure-in-the-performing-arts", "basis": "DDF announcement; amount per Inside Philanthropy", "note": "Co-funded with Ford; five grants."},
+    {"id": "relief", "name": "Artist Relief", "prog": "arts", "ddfprog": "Arts (COVID-19 response)", "amt": 25, "label": "$25M total, 4,682 artists", "when": "Apr 2020", "funders": ["mellon", "ford", "g7", "gottlieb", "amazonlit", "warhol", "arison", "tremaine", "frankenthaler", "jerome", "jmitchell", "knight", "kraus", "neiman", "metabolic", "mikekelley", "osf", "pritzkerpucker", "salomon", "rauschenberg", "hostetler", "teiger", "wallace", "dekooning", "auchincloss", "dewittstern", "imperfect", "kinkade", "schneemann", "tawney"], "url": "https://www.artistrelief.org/about", "basis": "Funder list on artistrelief.org/about (DDF listed)", "note": "Launched with $10M; 13 cycles to Jun 2021; Mellon seeded $5M. Funders added in 2021 are included. Organizers (Creative Capital, MAP Fund, USArtists etc.) not counted as funders."},
+    {"id": "mosaic", "name": "Mosaic Network and Fund", "prog": "arts", "ddfprog": "Arts (Performing Arts)", "amt": 4.5, "label": "$4.5M", "when": "Feb 2020", "funders": ["altman", "bloomberg", "cummings", "deutsche", "ddfislamic", "boothferris", "ford", "gilman", "mertzgilmore", "gia", "lambent", "miranda", "nyct", "niarchos", "rbf", "surdna", "tisch", "mellon"], "url": "https://thenytrust.org/collaborative-fund/mosaic-network-and-fund/", "basis": "19 donors named in the NYCT collaborative fund release", "note": "Collaborative fund held at the New York Community Trust. \"DD Foundation for Islamic Art\" is a separate entity from DDF."},
+    {"id": "tribal", "name": "Tribal Nations Conservation Pledge", "prog": "env", "ddfprog": "Nature (Environment)", "amt": 102.5, "label": "$102.5M over five years", "when": "Mar 2023", "funders": ["alaska", "christensen", "decolonizing", "moore", "grousemont", "jmkaplan", "rlf", "rewild", "walton", "water", "wilburforce", "packard", "hewlett", "wyss"], "url": "https://www.dorisduke.org/news/doris-duke-foundation-and-partners-announce-over-100-million-for-tribal-led-conservation", "basis": "DDF announcement lists 15 funders", "note": "DDF about $32M, Walton about $6M. Led with Native Americans in Philanthropy and Biodiversity Funders Group."},
+    {"id": "clc", "name": "Conservation Loan Collaborative", "prog": "env", "ddfprog": "Nature (Environment)", "amt": 0.76, "label": "DDF grant $750-760K; total not stated", "when": "Jun 2024", "funders": ["ejk"], "url": "https://dorisduke.org/grants/what-weve-funded/Grant-Recipients/legacy-philanthropy-works", "basis": "DDF grant record; DDF and EJK Foundations thanked by the collaborative", "note": "Run by LegacyWorks Group; pools grants, investments and loans. Line width uses DDF grant only."},
+    {"id": "collective", "name": "Collective to Strengthen Pathways for Health Research", "prog": "med", "ddfprog": "Health (Medical Research)", "amt": 1, "label": "Amount not published", "when": "Sep 2024", "funders": ["acs", "aha", "bwf", "dana", "donaghue", "prebys", "robertson", "komen"], "url": "https://dana.org/article/philanthropic-collective-aims-to-improve-disease-prevention-and-care/", "basis": "Dana Foundation article names members; DDF leads", "note": "No amounts published; line width is a placeholder."},
+    {"id": "frcs", "name": "COVID-19 Fund to Retain Clinical Scientists", "prog": "med", "ddfprog": "Health (Medical Research)", "amt": 12.1, "label": "$12.1M", "when": "Nov 2021", "funders": ["aha", "bwf", "templeton", "ritaallen", "walder"], "url": "https://dorisduke.org/funding-areas/medical-research/fund-to-retain-clinical-scientists", "basis": "DDF program page", "note": ""},
+    {"id": "opt", "name": "OPT-In for Families", "prog": "med", "ddfprog": "Health (Child Well-being)", "amt": 33, "label": "$33M", "when": "Mar 2024", "funders": ["dukeEnd", "aviv"], "url": "https://www.dorisduke.org/news/doris-duke-foundation-launches-new-opt-in-for-families-initiative-to-refocus-the-child-welfare-system-on-prevention", "basis": "DDF announcement", "note": "About $9M per site."},
+    {"id": "thinkofus", "name": "Think of Us (Audacious Project)", "prog": "med", "ddfprog": "Health (Child Well-being)", "amt": 47.5, "label": "$47.5M over five years", "when": "Apr 2023", "funders": ["casey", "hilton", "aviv"], "url": "https://www.philanthropy.com/article/foster-care-veteran-gets-47-5-million-from-audacious-project-to-redesign-child-welfare-system", "basis": "Chronicle of Philanthropy names DDF and Casey; Inside Philanthropy also names Hilton and Aviv", "note": "Source conflict: Annie E. Casey Foundation blog does not mention DDF. Hilton and Aviv rest on one source."},
+    {"id": "wtg", "name": "Institutional Challenge Grants (2026)", "prog": "med", "ddfprog": "Health (Child Well-being; inferred)", "amt": 2.6, "label": "$2.6M", "when": "May 2026", "funders": ["wtg", "casey", "bezos", "spencer"], "url": "https://wtgrantfoundation.org/announcing-the-2026-institutional-challenge-grantees-foundations-award-2-6-million-for-research-practice-partnerships", "basis": "W.T. Grant announcement lists funders", "note": "DDF program assignment is inferred."},
+    {"id": "ngp", "name": "New Generations Program (Theatre Communications Group)", "prog": "arts", "ddfprog": "Arts (Performing Arts)", "amt": 3.5, "label": "$3.5M: DDF $2.5M, Mellon $1M", "when": "Sep 2009", "funders": ["mellon"], "url": "https://www.broadwayworld.com/off-broadway/article/35-Million-Extended-to-TCG-for-New-Generations-Program-20090924", "basis": "Announcement names DDF and Mellon as funders", "note": "2009-2014 round of a DDF/Mellon theater program that began in 2000. DDF also gave $711,746 in general operating support. The professor lists a 2008 Mellon grant; this is the closest match found."},
+    {"id": "catalyst", "name": "Catalyst Fund (Network for Landscape Conservation)", "prog": "env", "ddfprog": "Nature (Environment)", "amt": 1.3, "label": "More than $1.3M over four rounds", "when": "2019", "funders": ["hewlett"], "url": "https://largelandscapes.org/news/catalyst-fund-2022/", "basis": "Center for Large Landscape Conservation names DDF and Hewlett as funders", "note": "Started 2019; 55 landscape partnerships funded across four annual cycles."}
+  ];
+  var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  var T0 = 2009;
+  INITS.forEach(function (i) { i.year = parseInt(i.when.slice(-4), 10); i.m = (i.year - T0) * 12 + (MON[i.when.slice(0, 3)] || 0); });
+
+  var width = function (v) { return 0.5 + 0.1 * Math.sqrt(v); };
+  // Node size = endowment (or total assets) on a log scale. Funders with no figure get a small dashed node.
+  var endowValue = function (id) {
+    var e = ENDOW[id]; if (!e) return null;
+    var m = /([\d.]+)\s*([KMB])/.exec(e[0]); if (!m) return null;
+    return parseFloat(m[1]) * { K: 1e3, M: 1e6, B: 1e9 }[m[2]];
+  };
+  var sizeScale = function (v) { return 4 + 16 * (Math.log10(v) - 5) / (Math.log10(2.5e10) - 5); };
+  var radius = function (id) { var v = endowValue(id); return v ? Math.max(4, Math.min(20, sizeScale(v))) : 4.5; };
+  var money = function (v) { return '$' + (v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10)) + 'M'; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  // Endowment or total assets, latest figure found. [amount, what it is, as of, 1 = funder's own report / 0 = secondary source]
+  // Where a funder reports no endowment figure, total assets are shown and labeled as such.
+  var ENDOW = {
+    ford: ['$18.6B', 'Total assets', 'Dec 2025', 1], lumina: ['about $1.4B', 'Assets', 'date not stated', 0],
+    kapor: ['$115.5M', 'Total assets', 'FY2024', 0], macarthur: ['$9.9B', 'Total assets', 'Dec 2025', 1],
+    mellon: ['about $7.8B', 'Endowment', 'end of 2025', 1], mozilla: ['$1.59B', 'Total assets', 'FY2024, consolidated', 1],
+    omidyar: ['$413M', 'Total assets', 'Dec 2025', 1], packard: ['about $8.8B', 'Total assets', 'date not stated', 1],
+    siegel: ['$568M', 'Total assets', 'FY2024', 0], hewlett: ['$14.2B', 'Endowment', '2024', 0],
+    dukeEnd: ['$5.41B', 'Total assets', 'Dec 2025', 1], aviv: ['$10.5M', 'Total assets', 'Dec 2024', 0],
+    wtg: ['$420M', 'Total assets', 'FY2024', 0], casey: ['$3.78B', 'Total assets', 'Dec 2025', 1],
+    bezos: ['about $154M', 'Total assets', '2024', 0], spencer: ['about $667M', 'Total assets', 'FY2023-24', 0],
+    alaska: ['$13.4M', 'Endowment', 'Jun 2024', 1], christensen: ['$327M', 'Total assets', '2024', 0],
+    decolonizing: null, moore: ['$12.9B', 'Endowment', 'Dec 2025', 1], wyss: ['$1.71B', 'Endowment', '2023', 0],
+    aha: ['$2.10B', 'Total assets', 'Jun 2025', 1], bwf: ['$886M', 'Total assets', 'FY2025', 1],
+    templeton: ['$3.6B', 'Total assets', '2024', 0], ritaallen: ['about $203M', 'Total assets', '2024', 0],
+    walder: ['$155M', 'Total assets', '2024', 0],
+    g7: ['$93K', 'Total assets', 'Dec 2025', 0],
+    gottlieb: ['$34.6M', 'Total assets', 'Jun 2025', 0],
+    arison: ['$381M', 'Total assets', 'Dec 2024', 0],
+    tremaine: ['$78.8M', 'Total assets', 'Dec 2024', 0],
+    frankenthaler: ['$173M', 'Total assets', 'Dec 2024', 0],
+    jmitchell: ['$198M', 'Total assets', 'Dec 2025', 0],
+    kraus: ['$11.6M', 'Total assets', 'Aug 2025', 0],
+    neiman: ['$231M', 'Total assets', 'Dec 2025', 0],
+    mikekelley: ['$87.2M', 'Total assets', 'Dec 2025', 0],
+    salomon: ['$13.9M', 'Total assets', 'Dec 2023', 0],
+    rauschenberg: ['$524M', 'Total assets', 'May 2025', 0],
+    teiger: ['$139.5M', 'Total assets', 'Jun 2023', 0],
+    dekooning: ['$73.9M', 'Total assets', 'Jun 2025', 0],
+    auchincloss: ['$55.2M', 'Total assets', 'Dec 2024', 0],
+    imperfect: ['$12.9M', 'Total assets', 'Dec 2024', 0],
+    schneemann: ['$10.7M', 'Total assets', 'Dec 2025', 0],
+    gilman: ['$630M', 'Total assets', 'Dec 2024', 0],
+    mertzgilmore: ['$86.2M', 'Total assets', 'Dec 2024', 0],
+    gia: ['$4.6M', 'Total assets', 'Dec 2024', 0],
+    deutsche: ['$44.5M', 'Total assets', 'Dec 2025', 0],
+    ddfislamic: ['$40.6M', 'Total assets', 'Dec 2024', 0],
+    tisch: ['$317M', 'Total assets', 'Dec 2024, filed as Laurie M. Tisch Foundation', 0],
+    grousemont: ['$240M', 'Total assets', 'Dec 2024', 0],
+    jmkaplan: ['$144M', 'Total assets', 'Dec 2024', 0],
+    rlf: ['$152M', 'Total assets', 'Dec 2024', 0],
+    water: ['$39.0M', 'Total assets', 'Dec 2024', 0],
+    wilburforce: ['$153M', 'Total assets', 'Dec 2024', 0],
+    ejk: ['$51.9M', 'Total assets', 'Dec 2024', 0],
+    prebys: ['$1.09B', 'Total assets', 'Dec 2024', 0],
+    boothferris: ['$202M', 'Total assets', 'Dec 2023', 0],
+    warhol: ['$357M', 'Total assets', 'Apr 2023', 0],
+    jerome: ['$115M', 'Total assets', 'Apr 2025', 1],
+    knight: ['$2.53B', 'Total assets', 'Dec 2023', 1],
+    osf: ['$23B', 'Endowment', 'Nov 2025 fact sheet, date not stated', 1],
+    pritzkerpucker: ['more than $88M', 'Total assets', 'date not stated', 0],
+    wallace: ['$1.83B', 'Total assets', 'Dec 2025', 1],
+    kinkade: ['$4.2M', 'Total assets', 'May 2017, filed as Thomas Kinkade Museum', 0],
+    altman: ['about $283M', 'Total assets', 'Dec 2024; statement columns inconsistent, verify', 1],
+    bloomberg: ['$12.1B', 'Total assets', 'Dec 2024, Bloomberg Family Foundation', 0],
+    cummings: ['$483M', 'Total assets', 'Dec 2024', 1],
+    nyct: ['$3.52B', 'Total assets', 'Dec 2024, incl. affiliated funds', 1],
+    rbf: ['$1.42B', 'Total assets', 'Dec 2024', 1],
+    surdna: ['$1.16B', 'Total assets', 'Jun 2024', 1],
+    rewild: ['$75.2M', 'Total assets', 'Jun 2022', 1],
+    walton: ['$8.65B', 'Total assets', '2024, fair market value', 1],
+    acs: ['$1.71B', 'Total assets', 'Mar 2025', 1],
+    dana: ['$279M', 'Total assets', 'Dec 2024', 1],
+    komen: ['$179M', 'Total assets', 'Mar 2025', 1],
+    hilton: ['$7.36B', 'Total assets', '2024', 1],
+    hostetler: null,
+    tawney: null,
+    lambent: null,
+    miranda: null,
+    niarchos: null,
+    amazonlit: null,
+    dewittstern: null,
+    metabolic: null,
+    donaghue: null,
+    robertson: null
+  };
+  var NOFIG = {"hostetler": "Could not match the filer to this foundation", "tawney": "No filing found", "lambent": "No standalone filing found", "miranda": "No filing found", "niarchos": "Endowed at founding; no amount published", "amazonlit": "Corporate giving program; no endowment", "dewittstern": "Firm contribution; no endowment", "metabolic": "Studio program of Annenberg Foundation; no separate endowment", "donaghue": "Could not match the filer to this foundation", "robertson": "Entity not identified in source"};
+  var SRC = {
+    ford: 'https://www.fordfoundation.org/wp-content/uploads/2026/07/2025-Audited-Financial-Statements-and-Footnotes.pdf',
+    lumina: 'https://en.wikipedia.org/wiki/Lumina_Foundation', kapor: 'https://grantedai.com/foundations/mitchell-kapor-foundation',
+    macarthur: 'https://www.macfound.org/about/investments/', mellon: 'https://www.mellon.org/financials',
+    mozilla: 'https://stateof.mozilla.org/pdf/Mozilla%20Fdn%202024%20-%20AuditedFinancials.pdf',
+    omidyar: 'https://omidyar.com/wp-content/uploads/2026/06/Omidyar-Network-Fund-Inc-Financial-with-opinion-pages.pdf',
+    packard: 'https://www.packard.org/?p=2701403', siegel: 'https://grantedai.com/foundations/siegel-family-endowment-inc',
+    hewlett: 'https://en.wikipedia.org/wiki/Hewlett_Foundation', dukeEnd: 'https://dukeendowment.org/about/financials',
+    aviv: 'https://projects.propublica.org/nonprofits/organizations/474498674',
+    wtg: 'https://www.influencewatch.org/non-profit/william-t-grant-foundation/',
+    casey: 'https://assets.aecf.org/m/home/aecf-2025financials.pdf', bezos: 'https://grantedai.com/foundations/bezos-family-foundation',
+    spencer: 'https://grantedai.com/foundations/spencer-foundation-8558',
+    alaska: 'https://alaskaconservation.org/wp-content/uploads/2025/03/FY2024-ACF-Audited-Financial-Statements-1.pdf',
+    christensen: 'https://www.instrumentl.com/990-report/christensen-fund', moore: 'https://www.moore.org/annual-report-2025/',
+    wyss: 'https://en.wikipedia.org/wiki/Wyss_Foundation',
+    aha: 'https://www.heart.org/en/-/media/Annual-Report/2024-2025-Annual-Report-Files/FY-24-25-American-Heart-Association-Financial-Highlights.pdf',
+    bwf: 'https://www.bwfund.org/wp-content/uploads/2026/04/The-Burroughs-Wellcome-Fund-FY25-Financial-Statements_Final.pdf',
+    templeton: 'https://grantedai.com/foundations/john-templeton-foundation', ritaallen: 'https://grantedai.com/foundations/rita-allen-foundation-6429',
+    walder: 'https://grantedai.com/foundations/walder-family-foundation',
+    g7: 'https://projects.propublica.org/nonprofits/organizations/825118817',
+    gottlieb: 'https://projects.propublica.org/nonprofits/organizations/132853957',
+    arison: 'https://projects.propublica.org/nonprofits/organizations/137450689',
+    tremaine: 'https://projects.propublica.org/nonprofits/organizations/222533743',
+    frankenthaler: 'https://projects.propublica.org/nonprofits/organizations/133244308',
+    jmitchell: 'https://projects.propublica.org/nonprofits/organizations/113161054',
+    kraus: 'https://projects.propublica.org/nonprofits/organizations/133921376',
+    neiman: 'https://projects.propublica.org/nonprofits/organizations/133385053',
+    mikekelley: 'https://projects.propublica.org/nonprofits/organizations/300434789',
+    salomon: 'https://projects.propublica.org/nonprofits/organizations/136163521',
+    rauschenberg: 'https://projects.propublica.org/nonprofits/organizations/650200989',
+    teiger: 'https://projects.propublica.org/nonprofits/organizations/263533921',
+    dekooning: 'https://projects.propublica.org/nonprofits/organizations/134151973',
+    auchincloss: 'https://projects.propublica.org/nonprofits/organizations/133935995',
+    imperfect: 'https://projects.propublica.org/nonprofits/organizations/357263872',
+    schneemann: 'https://projects.propublica.org/nonprofits/organizations/462755138',
+    gilman: 'https://projects.propublica.org/nonprofits/organizations/133097486',
+    mertzgilmore: 'https://projects.propublica.org/nonprofits/organizations/132872722',
+    gia: 'https://projects.propublica.org/nonprofits/organizations/363670955',
+    deutsche: 'https://projects.propublica.org/nonprofits/organizations/133321736',
+    ddfislamic: 'https://projects.propublica.org/nonprofits/organizations/050523809',
+    tisch: 'https://projects.propublica.org/nonprofits/organizations/133693585',
+    grousemont: 'https://projects.propublica.org/nonprofits/organizations/911276047',
+    jmkaplan: 'https://projects.propublica.org/nonprofits/organizations/136090286',
+    rlf: 'https://projects.propublica.org/nonprofits/organizations/954703838',
+    water: 'https://projects.propublica.org/nonprofits/organizations/371833985',
+    wilburforce: 'https://projects.propublica.org/nonprofits/organizations/943137894',
+    ejk: 'https://projects.propublica.org/nonprofits/organizations/834229407',
+    prebys: 'https://projects.propublica.org/nonprofits/organizations/203216993',
+    boothferris: 'https://causeiq.com/organizations/booth-ferris-foundation,136170340',
+    warhol: 'https://causeiq.com/organizations/andy-warhol-foundation-for-the-visual-arts,133410749',
+    jerome: 'https://www.jeromefdn.org/sites/default/files/2025-09/FY25%20Audited%20Financial%20Statements.pdf',
+    knight: 'https://knightfoundation.org/wp-content/uploads/2024/10/Report-of-Independent-Auditors-2023.pdf',
+    osf: 'https://www.opensocietyfoundations.org/uploads/7f9bc3e3-d20f-4bef-a64e-162c6cc844bd/factsheet-osf_and_george_soros-english-20251110.pdf',
+    pritzkerpucker: 'https://www.hinchilla.com/funders-us/300036022-the-pritzker-pucker-family-foundation',
+    wallace: 'https://wallacefoundation.org/sites/default/files/2026-07/2025-audited-financial-statemen.pdf',
+    kinkade: 'https://siviq.co/nonprofits/organizations/371755549/the-thomas-kinkade-museum/returns/201840729349300439/2017',
+    altman: 'https://static.altmanfoundation.org/docs/2024.pdf',
+    bloomberg: 'https://projects.propublica.org/nonprofits/organizations/205602483',
+    cummings: 'https://nathancummings.org/wp-content/uploads/2025/10/2024-1231-The-Nathan-Cummings-Foundation-FS-1.pdf',
+    nyct: 'https://thenytrust.org/wp-content/uploads/2025/11/2024-Issued-Audited-Financial-Statements.pdf',
+    rbf: 'https://www.rbf.org/sites/default/files/2025-08/Rockefeller%20Brothers%20Fund%2C%20Inc.%20-%20FS%202024.pdf',
+    surdna: 'https://surdna.org/wp-content/uploads/2025/09/2023-2024-Surdna-Audited-Financial-Statement.pdf',
+    rewild: 'https://www.rewild.org/uploads/2025/06/ReWild_Form_990_2022.06.30_PUBLIC_DISCLOSURE_COPY.pdf',
+    walton: 'https://static.waltonfamilyfoundation.org/b6/4f/fd409dd54c1698d548a9733c050d/2024-990-wff.pdf',
+    acs: 'https://www.cancer.org/content/dam/cancer-org/online-documents/en/pdf/policies/combined-financials-2025.pdf',
+    dana: 'https://dana.org/app/uploads/2025/11/The-Charles-A.-Dana-Foundation-Incorporated-Final-FS-2024.pdf',
+    komen: 'https://www.komen.org/wp-content/uploads/FY25-SGK-Financials.pdf',
+    hilton: 'https://www.hiltonfoundation.org/wp-content/uploads/2025/11/B200_Conrad_N_Hilton_Foundation_990-PF_Public-Disclosure-Copy_TY24.pdf'
+  };
+  var endowPlain = function (id) {
+    var e = ENDOW[id];
+    return e ? e[1].toLowerCase() + ' ' + e[0] + ', ' + e[2] : (e === null ? 'endowment not published' : 'endowment not yet researched');
+  };
+
+  // Per-funder stats
+  var funders = {};
+  INITS.forEach(function (it) {
+    it.funders.forEach(function (id) {
+      var f = funders[id] || (funders[id] = { id: id, name: F[id][0], short: F[id][1], total: 0, inits: [], progs: [] });
+      f.total += it.amt; f.inits.push(it);
+      if (f.progs.indexOf(it.prog) < 0) f.progs.push(it.prog);
+    });
+  });
+  var funderList = Object.keys(funders).map(function (k) { funders[k].progs.sort(function (a, b) { return PROG_ORDER.indexOf(a) - PROG_ORDER.indexOf(b); }); return funders[k]; });
+  funderList.forEach(function (f) { f.first = Math.min.apply(null, f.inits.map(function (i) { return i.m; })); });
+  var nb = { ddf: new Set(funderList.map(function (f) { return f.id; })) };
+  funderList.forEach(function (f) {
+    var s = new Set(['ddf']);
+    f.inits.forEach(function (it) { it.funders.forEach(function (o) { s.add(o); }); });
+    nb[f.id] = s;
+  });
+
+  // Stats, legend, key
+  var progsUsed = PROG_ORDER.filter(function (p) { return INITS.some(function (i) { return i.prog === p; }); });
+  document.getElementById('stats').innerHTML =
+    '<button type="button" class="stat" data-stat="funders" aria-expanded="false" aria-controls="statPop"><b>' + funderList.length + '</b> funders <span class="more" aria-hidden="true">&#9662;</span></button>' +
+    '<button type="button" class="stat" data-stat="inits" aria-expanded="false" aria-controls="statPop"><b>' + INITS.length + '</b> initiatives <span class="more" aria-hidden="true">&#9662;</span></button>' +
+    '<button type="button" class="stat" data-stat="progs" aria-expanded="false" aria-controls="statPop"><b>' + progsUsed.length + '</b> DDF programs <span class="more" aria-hidden="true">&#9662;</span></button>';
+  (function () {
+    var pop = document.getElementById('statPop'), body = document.getElementById('statBody'), ttl = document.getElementById('statTitle'), openKey = null;
+    var sorted = function (arr, fn) { return arr.slice().sort(fn); };
+    var views = {
+      funders: function () {
+        var list = sorted(funderList, function (a, b) { return b.inits.length - a.inits.length || (endowValue(b.id) || 0) - (endowValue(a.id) || 0) || a.name.localeCompare(b.name); });
+        ttl.textContent = list.length + ' funders alongside DDF';
+        return '<p class="sub">Sorted by number of shared initiatives, then by endowment or assets.</p><ul>' + list.map(function (f) {
+          return '<li><b>' + esc(f.name) + '</b><span class="meta">' + f.inits.length + (f.inits.length === 1 ? ' initiative' : ' initiatives') + ' with DDF &middot; ' + esc(endowPlain(f.id)) + '</span><span class="meta">' +
+            f.inits.map(function (i) { return esc(i.name); }).join('; ') + '</span></li>';
+        }).join('') + '</ul>';
+      },
+      inits: function () {
+        ttl.textContent = INITS.length + ' pooled-fund initiatives';
+        return '<ul>' + sorted(INITS, function (a, b) { return b.m - a.m; }).map(function (i) {
+          return '<li><b><span class="sw" style="background:' + PROG_VAR[i.prog] + '"></span><a href="' + esc(i.url) + '" target="_blank" rel="noopener">' + esc(i.name) + '</a></b><span class="meta">' + esc(i.ddfprog) + ' &middot; ' + esc(i.when) + ' &middot; ' + esc(i.label) +
+            ' &middot; ' + i.funders.length + (i.funders.length === 1 ? ' funder' : ' funders') + ' besides DDF</span><span class="meta">' + esc(i.basis) + '</span></li>';
+        }).join('') + '</ul>';
+      },
+      progs: function () {
+        ttl.textContent = progsUsed.length + ' DDF programs';
+        return '<ul>' + progsUsed.map(function (p) {
+          var its = INITS.filter(function (i) { return i.prog === p; });
+          var fs = funderList.filter(function (f) { return f.progs.indexOf(p) >= 0; }).length;
+          var tot = its.filter(function (i) { return !NOTOTAL[i.id]; }).reduce(function (s, i) { return s + i.amt; }, 0);
+          return '<li><b><span class="sw" style="background:' + PROG_VAR[p] + '"></span>' + PROG_NAME[p] + '</b><span class="meta">' + its.length + (its.length === 1 ? ' initiative' : ' initiatives') + ' &middot; ' + fs + ' funders &middot; ' + fmtTotalTop(tot) + ' committed (where a total is published)</span><span class="meta">' +
+            its.map(function (i) { return esc(i.name) + ' (' + esc(i.when) + ')'; }).join('; ') + '</span></li>';
+        }).join('') + '</ul><p class="sub">Health includes DDF&rsquo;s Medical Research and Child Well-being work.</p>';
+      }
+    };
+    function fmtTotalTop(v) { return v >= 1000 ? '$' + (v / 1000).toFixed(2).replace(/\.?0+$/, '') + 'B' : '$' + (Math.round(v * 10) / 10) + 'M'; }
+    function close(focusBack) {
+      pop.hidden = true; var k = openKey; openKey = null;
+      document.querySelectorAll('button.stat').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+      if (focusBack && k) document.querySelector('button.stat[data-stat="' + k + '"]').focus();
+    }
+    document.getElementById('stats').addEventListener('click', function (e) {
+      var b = e.target.closest('button.stat'); if (!b) return;
+      var k = b.dataset.stat; if (openKey === k) { close(false); return; }
+      close(false); openKey = k; body.innerHTML = views[k](); body.scrollTop = 0; pop.hidden = false; b.setAttribute('aria-expanded', 'true');
+    });
+    document.getElementById('statClose').addEventListener('click', function () { close(true); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) close(true); });
+    document.addEventListener('click', function (e) { if (!pop.hidden && !document.getElementById('statWrap').contains(e.target)) close(false); });
+  })();
+  var legend = document.getElementById('legend');
+  legend.innerHTML = progsUsed.map(function (p) {
+    return '<button type="button" data-prog="' + p + '" aria-pressed="false"><span class="swatch" style="background:' + PROG_VAR[p] + '"></span>' + PROG_NAME[p] + '</button>';
+  }).join('');
+  document.getElementById('key').innerHTML = '<span>Line width:</span>' + [5, 50, 500].map(function (v) {
+    return '<span class="item"><svg width="44" height="16" aria-hidden="true"><line x1="2" x2="42" y1="8" y2="8" stroke="var(--edge)" stroke-width="' + width(v).toFixed(1) + '" stroke-linecap="round"/></svg>' + money(v) + ' initiative</span>';
+  }).join('') + '<span class="item"><svg width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="var(--fg)"/></svg>DDF</span>' +
+  '<span style="margin-left:8px">Node size:</span>' + [1e7, 1e9, 2e10].map(function (v) {
+    var r = sizeScale(v);
+    return '<span class="item"><svg width="' + (2 * r + 4) + '" height="' + (2 * r + 4) + '" aria-hidden="true"><circle cx="' + (r + 2) + '" cy="' + (r + 2) + '" r="' + r + '" fill="var(--muted)"/></svg>' + (v >= 1e9 ? '$' + (v / 1e9) + 'B' : '$' + (v / 1e6) + 'M') + '</span>';
+  }).join('') + '<span class="item"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 2"/></svg>No figure</span>' +
+  '<span class="item"><svg width="18" height="18" aria-hidden="true"><path d="M9 1 A8 8 0 0 1 9 17 Z" fill="var(--c-env)"/><path d="M9 17 A8 8 0 0 1 9 1 Z" fill="var(--c-arts)"/></svg>Two colors: funds more than one program</span>';
+
+  // Tables
+  document.getElementById('fundersTable').innerHTML =
+    '<caption>Funders and the initiatives they share with DDF</caption><thead><tr><th>Funder</th><th>DDF programs</th><th>Initiatives</th><th class="num">Combined size (approx.)</th><th class="num">Endowment or assets</th><th>Figure is</th><th>Source</th></tr></thead><tbody>' +
+    funderList.slice().sort(function (a, b) { return b.total - a.total; }).map(function (f) {
+      var e = ENDOW[f.id];
+      return '<tr><td>' + esc(f.name) + '</td><td>' + f.progs.map(function (p) { return PROG_NAME[p]; }).join(', ') + '</td><td>' +
+        f.inits.map(function (i) { return esc(i.name); }).join('; ') + '</td><td class="num">' + money(f.total) + '</td><td class="num">' +
+        (e ? e[0] : (e === null ? 'Not published' : 'Not yet researched')) + '</td><td>' + (e ? e[1] + ', ' + e[2] + (e[3] ? '' : ' (secondary source)') : esc(NOFIG[f.id] || '')) + '</td><td>' +
+        (SRC[f.id] ? '<a href="' + SRC[f.id] + '" target="_blank" rel="noopener">Source</a>' : '') + '</td></tr>';
+    }).join('') + '</tbody>';
+  document.getElementById('initTable').innerHTML =
+    '<caption>Initiatives</caption><thead><tr><th>Initiative</th><th>DDF program</th><th class="num">Size</th><th>Announced</th><th class="num">Funders shown</th><th>Source</th></tr></thead><tbody>' +
+    INITS.map(function (i) {
+      return '<tr><td>' + esc(i.name) + '</td><td>' + PROG_NAME[i.prog] + '</td><td class="num">' + esc(i.label) + '</td><td>' + i.when +
+        '</td><td class="num">' + i.funders.length + '</td><td><a href="' + i.url + '" target="_blank" rel="noopener">Announcement</a></td></tr>';
+    }).join('') + '</tbody>';
+
+  // Graph
+  var svg = d3.select('#net');
+  var stage = document.getElementById('stage');
+  var detail = document.getElementById('detail');
+  var tip = document.getElementById('tip');
+  var shapeEls = {};
+  // Timeline state: null shows every year; a number shows initiatives funded up to and including that year.
+  var tM = null, hitSel = null; // months since Jan 2009; null shows everything
+  var M_MAX = (Math.max.apply(null, INITS.map(function (i) { return i.year; })) - T0) * 12 + 11;
+  var NOTOTAL = { clc: 1, collective: 1 };
+  var curYear = function () { return T0 + Math.floor(tM / 12); };
+  function isVis(n) { return n.ddf || tM === null || funders[n.id].first <= tM; }
+  function isNewYear(n) { return tM !== null && !n.ddf && T0 + Math.floor(funders[n.id].first / 12) === curYear(); }
+  function vinits(f) { return f.inits.filter(function (i) { return tM === null || i.m <= tM; }); }
+  function pv(f) { var s = []; vinits(f).forEach(function (i) { if (s.indexOf(i.prog) < 0) s.push(i.prog); }); return s.sort(function (a, b) { return PROG_ORDER.indexOf(a) - PROG_ORDER.indexOf(b); }); }
+  function wFor(f) { return width(vinits(f).reduce(function (s, i) { return s + i.amt; }, 0) || f.total); }
+
+  function tipHTML(id) {
+    if (id === 'ddf') {
+      return '<div class="tip-name">Doris Duke Foundation</div>' +
+        '<div class="tip-row"><span>Initiatives shown</span><b>' + INITS.length + '</b></div>' +
+        '<div class="tip-row"><span>Funders shown</span><b>' + funderList.length + '</b></div>' +
+        '<div class="tip-row"><span>DDF programs shown</span><b>' + progsUsed.length + '</b></div>';
+    }
+    var f = funders[id], e = ENDOW[id];
+    return '<div class="tip-name">' + esc(f.name) + '</div>' +
+      '<div class="tip-row"><span>' + (e ? e[1] : 'Endowment') + '</span><b>' + (e ? e[0] : (e === null ? 'Not published' : 'Not yet researched')) + '</b></div>' +
+      (e ? '<div class="tip-sub">' + e[2] + (e[3] ? '' : ' &middot; secondary source') + '</div>' : '<div class="tip-sub">' + (e === null ? esc(NOFIG[id] || 'No figure found') : 'Figure not yet collected') + '</div>') +
+      '<ul class="tip-ul">' + vinits(f).slice().sort(function (x, y) { return PROG_ORDER.indexOf(x.prog) - PROG_ORDER.indexOf(y.prog) || x.m - y.m; }).map(function (i) {
+        return '<li style="color:var(--t-' + i.prog + ')">' + esc(i.name) + ' <span style="opacity:.8">(' + esc(i.when) + ')</span></li>';
+      }).join('') + '</ul>' +
+      (pinnedId === id ? '' : '<div class="tip-hint">Click for more info &rsaquo;</div>');
+  }
+
+  function placeTip() {
+    if (edgeHoverId && !hoverId) {
+      tip.innerHTML = edgeTipHTML(edgeHoverId); tip.hidden = false;
+      var er = stage.getBoundingClientRect(), ew = tip.offsetWidth, eh = tip.offsetHeight;
+      var ex = Math.max(8, Math.min(er.width - ew - 8, mouse.x - er.left + 14)), ey = mouse.y - er.top + 14;
+      if (ey + eh > er.height - 8) ey = Math.max(8, mouse.y - er.top - eh - 14);
+      tip.style.left = ex + 'px'; tip.style.top = ey + 'px';
+      return;
+    }
+    var cur = hoverId || pinnedId;
+    if (cur && cur === pinnedId && cur !== 'ddf') cur = hoverId;
+    if (!cur || !shapeEls[cur] || document.getElementById('graphView').hidden) { tip.hidden = true; return; }
+    tip.innerHTML = tipHTML(cur);
+    tip.hidden = false;
+    var nr = shapeEls[cur].getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = Math.max(8, Math.min(sr.width - tw - 8, nr.left - sr.left + nr.width / 2 - tw / 2));
+    var y = nr.top - sr.top - th - 10;
+    if (y < 8) y = nr.bottom - sr.top + 10;
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+  var edgeHoverId = null, mouse = { x: 0, y: 0 };
+  function edgeTipHTML(id) {
+    var f = funders[id];
+    return '<div class="tip-name">DDF &amp; ' + esc(f.name) + '</div>' +
+      vinits(f).map(function (i) {
+        return '<div style="margin:6px 0 0"><b>' + esc(i.name) + '</b> <span style="color:var(--muted)">(' + PROG_NAME[i.prog] + ', ' + i.when + ')</span>' +
+          '<div class="tip-row"><span>Initiative total</span><b>' + esc(i.label) + '</b></div></div>';
+      }).join('');
+  }
+  var card = document.getElementById('card');
+  function cardHTML(id) {
+    var f = funders[id], e = ENDOW[id];
+    var money_ = e ? e[1].toLowerCase() + ' <b>' + esc(e[0]) + '</b> (' + esc(e[2]) + (e[3] ? '' : ', secondary source') + ')'
+                   : (e === null ? esc(NOFIG[id] || 'Endowment not published') : 'Endowment not yet researched');
+    var srcLink = SRC[id] ? ' &middot; <a href="' + SRC[id] + '" target="_blank" rel="noopener">Source &#8599;</a>' : '';
+    return '<button type="button" class="x" aria-label="Close details">&times;</button>' +
+      '<h2>' + esc(f.name) + '</h2>' +
+      '<p>' + (e ? e[1] : 'Endowment') + (e ? '' : '') + ' ' + (e ? '<b>' + esc(e[0]) + '</b> (' + esc(e[2]) + (e[3] ? '' : ', secondary source') + ')' : money_) + srcLink + '</p>' +
+      '<p><b>' + pv(f).length + (pv(f).length === 1 ? ' program' : ' programs') + '</b> with DDF &middot; <b>' + vinits(f).length + (vinits(f).length === 1 ? ' initiative' : ' initiatives') + '</b></p>' +
+      '<ul>' + vinits(f).map(function (i) {
+        var others = i.funders.length - 1;
+        return '<li><a href="' + i.url + '" target="_blank" rel="noopener"><b>' + esc(i.name) + '</b></a> &middot; ' + esc(i.label) +
+          '<div class="meta"><span class="dot" style="background:' + PROG_VAR[i.prog] + '"></span>' + esc(i.ddfprog) + ' &middot; ' + i.when + ' &middot; ' +
+          others + (others === 1 ? ' other funder' : ' other funders') + ' besides DDF &middot; <a href="' + i.url + '" target="_blank" rel="noopener">Source &#8599;</a></div></li>';
+      }).join('') + '</ul>';
+  }
+  function placeCard() {
+    if (!pinnedId || pinnedId === 'ddf' || !shapeEls[pinnedId] || document.getElementById('graphView').hidden) { card.hidden = true; card.dataset.id = ''; return; }
+    if (card.dataset.id !== pinnedId) { card.innerHTML = cardHTML(pinnedId); card.dataset.id = pinnedId; card.querySelector('.x').addEventListener('click', function (ev) { ev.stopPropagation(); pinnedId = null; refresh(); }); }
+    card.hidden = false;
+    var nr = shapeEls[pinnedId].getBoundingClientRect(), sr = stage.getBoundingClientRect(), cw_ = card.offsetWidth, ch = card.offsetHeight;
+    var x = nr.left - sr.left + nr.width + 12;
+    if (x + cw_ > sr.width - 8) x = nr.left - sr.left - cw_ - 12;
+    x = Math.max(8, Math.min(sr.width - cw_ - 8, x));
+    var y = nr.top - sr.top + nr.height / 2 - 20;
+    y = Math.max(8, Math.min(sr.height - ch - 8, y));
+    card.style.left = x + 'px'; card.style.top = y + 'px';
+  }
+  card.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { pinnedId = null; refresh(); } });
+  var root, edgeSel, coSel, nodeSel, zoom, nodes, W = 0, H = 0;
+  var hoverId = null, pinnedId = null, activeProg = null;
+
+  function describe(id) {
+    if (!id) {
+      if (activeProg) {
+        var list = INITS.filter(function (i) { return i.prog === activeProg; });
+        return '<b>' + PROG_NAME[activeProg] + '</b><ul>' + list.map(function (i) { return '<li>' + esc(i.name) + ' (' + esc(i.label) + ', ' + i.when + ')</li>'; }).join('') + '</ul>';
+      }
+      return 'Select a funder, or a DDF program above, to see the initiatives involved. Use Tab and Enter to move through funders from the keyboard.';
+    }
+    if (id === 'ddf') return '<b>Doris Duke Foundation</b> shares ' + INITS.length + ' initiatives with ' + funderList.length + ' funders across ' + progsUsed.length + ' of its programs.';
+    var f = funders[id];
+    var e = ENDOW[id];
+    return '<b>' + esc(f.name) + '</b> &middot; ' + pv(f).map(function (p) { return PROG_NAME[p]; }).join(' and ') +
+      '<br>' + (e ? e[1] + ' <b>' + e[0] + '</b> (' + e[2] + (e[3] ? '' : ', secondary source') + ')' : (e === null ? 'Endowment not published' : 'Endowment not yet researched')) +
+      ' &middot; ' + pv(f).length + (pv(f).length === 1 ? ' DDF program' : ' DDF programs') + ' &middot; ' + vinits(f).length + (vinits(f).length === 1 ? ' initiative' : ' initiatives') +
+      '<ul>' + vinits(f).map(function (i) { return '<li>' + esc(i.name) + ' (' + esc(i.label) + ', ' + i.when + ')</li>'; }).join('') + '</ul>';
+  }
+
+  function refresh() {
+    var cur = hoverId || edgeHoverId || pinnedId;
+    var inProg = function (n) { return n.ddf || n.progs.indexOf(activeProg) >= 0; };
+    nodeSel.style('opacity', function (n) {
+      if (!isVis(n)) return 0;
+      if (cur) return (cur === 'ddf' || nb[cur].has(n.id) || n.id === cur) ? 1 : 0.2;
+      if (activeProg) return inProg(n) ? 1 : 0.2;
+      return 1;
+    }).style('pointer-events', function (n) { return isVis(n) ? null : 'none'; })
+      .attr('aria-hidden', function (n) { return isVis(n) ? null : 'true'; })
+      .attr('tabindex', function (n) { return isVis(n) ? 0 : -1; })
+      .attr('aria-pressed', function (n) { return n.id === pinnedId ? 'true' : 'false'; });
+    nodeSel.select('.ring').classed('new', isNewYear);
+    if (hitSel) hitSel.style('display', function (d) { return isVis(d.f) ? null : 'none'; });
+    edgeSel.style('opacity', function (e) {
+      if (!isVis(e.f)) return 0;
+      if (cur) return (cur === 'ddf' || e.f.id === cur) ? 0.6 : 0.02;
+      if (activeProg) return e.f.progs.indexOf(activeProg) >= 0 ? 0.66 : 0.04;
+      return 0.46;
+    });
+    coSel.style('opacity', function (e) {
+      if (tM !== null && (funders[e.a].first > tM || funders[e.b].first > tM)) return 0;
+      if (cur) return (e.a === cur || e.b === cur) ? 0.48 : 0.02;
+      if (activeProg) return (funders[e.a].progs.indexOf(activeProg) >= 0 && funders[e.b].progs.indexOf(activeProg) >= 0) ? 0.3 : 0.02;
+      return 0.11;
+    });
+    detail.innerHTML = describe(cur);
+    placeCard();
+    d3.selectAll('#legend button').attr('aria-pressed', function () { return this.dataset.prog === activeProg ? 'true' : 'false'; });
+    placeTip();
+  }
+
+  function build() {
+    var cw = Math.max(300, stage.clientWidth);
+    W = Math.max(1000, cw); // lay out on at least a 1000px canvas; narrow screens scale it down and can zoom
+    H = Math.round(Math.max(820, Math.min(W * 1.1, 1500)));
+    svg.attr('width', cw).attr('height', Math.round(H * cw / W)).attr('viewBox', '0 0 ' + W + ' ' + H);
+    svg.selectAll('g.root').remove();
+    shapeEls = {};
+    root = svg.append('g').attr('class', 'root');
+    var k = Math.min(1, Math.min(W, H * 1.4) / 780);
+    k = Math.max(k, 0.8);
+    var cx = W / 2, cy = H / 2, reach = Math.min(W, H) * 0.3;
+
+    nodes = [{ id: 'ddf', ddf: true, r: 14, fx: cx, fy: cy, x: cx, y: cy, progs: [] }];
+    funderList.forEach(function (f, i) {
+      var ang = f.progs.reduce(function (s, p) { return s + PROG_ANGLE[p]; }, 0) / f.progs.length;
+      var a = (ang + ((i * 37) % 40) - 20) * Math.PI / 180;
+      nodes.push({ id: f.id, name: f.name, short: f.short, total: f.total, progs: f.progs, r: radius(f.id),
+        ax: cx + Math.cos(a) * reach * 1.6, ay: cy + Math.sin(a) * reach * 1.4,
+        x: cx + Math.cos(a) * reach, y: cy + Math.sin(a) * reach });
+    });
+    var byId = {}; nodes.forEach(function (n) { byId[n.id] = n; });
+
+    var ddfLinks = funderList.map(function (f) { return { source: 'ddf', target: f.id, f: f, dist: k * (170 - 4 * Math.min(Math.sqrt(f.total), 25)) + 20 }; });
+    var coPairs = {}, coLinks = [];
+    INITS.forEach(function (it) {
+      for (var i = 0; i < it.funders.length; i++) for (var j = i + 1; j < it.funders.length; j++) {
+        var a = it.funders[i], b = it.funders[j], key = a < b ? a + '|' + b : b + '|' + a;
+        if (!coPairs[key]) { coPairs[key] = 1; coLinks.push({ source: a, target: b, a: a, b: b }); }
+      }
+    });
+
+    var sim = d3.forceSimulation(nodes).stop()
+      .force('ddf', d3.forceLink(ddfLinks).id(function (d) { return d.id; }).distance(function (l) { return l.dist; }).strength(0.15))
+      .force('co', d3.forceLink(coLinks).id(function (d) { return d.id; }).distance(k * 80).strength(0.03))
+      .force('charge', d3.forceManyBody().strength(-380 * k))
+      .force('collide', d3.forceCollide(function (n) { return n.r + 20 * Math.max(k, 0.7); }).iterations(2))
+      .force('x', d3.forceX(function (n) { return n.ax || cx; }).strength(0.035))
+      .force('y', d3.forceY(function (n) { return n.ay || cy; }).strength(0.035));
+    var mx = 60, my = 30;
+    for (var t = 0; t < 400; t++) {
+      sim.tick();
+      nodes.forEach(function (n) { if (!n.ddf) { n.x = Math.max(mx + n.r, Math.min(W - mx - n.r, n.x)); n.y = Math.max(my + n.r, Math.min(H - my - n.r, n.y)); } });
+    }
+    // Label-aware separation: treat each node plus its label as a box and push overlapping boxes apart.
+    function labelInfo(n) {
+      var dx = n.x - cx, dy = n.y - cy, d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d;
+      var anchor = ux > 0.25 ? 'start' : ux < -0.25 ? 'end' : 'middle';
+      if (n.x > W - 150) anchor = 'end'; else if (n.x < 150) anchor = 'start';
+      if (n.ddf) anchor = 'middle';
+      return { anchor: anchor, ux: ux, uy: uy };
+    }
+    function box(n) {
+      var li = labelInfo(n), lw = (n.ddf ? 21 : n.short.length) * 7.4 + 8, r = n.r;
+      if (li.anchor === 'start') return { x0: n.x - r, x1: n.x + r + 6 + lw, y0: n.y - Math.max(r, 9), y1: n.y + Math.max(r, 9) };
+      if (li.anchor === 'end') return { x0: n.x - r - 6 - lw, x1: n.x + r, y0: n.y - Math.max(r, 9), y1: n.y + Math.max(r, 9) };
+      var half = Math.max(r, lw / 2);
+      return li.uy >= 0 || n.ddf ? { x0: n.x - half, x1: n.x + half, y0: n.y - r, y1: n.y + r + 20 }
+                                 : { x0: n.x - half, x1: n.x + half, y0: n.y - r - 18, y1: n.y + r };
+    }
+    for (var it = 0; it < 500; it++) {
+      var moved = false;
+      for (var i = 0; i < nodes.length; i++) for (var j = i + 1; j < nodes.length; j++) {
+        var a = nodes[i], b = nodes[j]; if (a.ddf && b.ddf) continue;
+        var A = box(a), B = box(b);
+        var ox = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0), oy = Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0);
+        if (ox > -3 && oy > -3) {
+          moved = true;
+          var horiz = ox < oy, sx = (a.x + a.y * 0.001) <= (b.x + b.y * 0.001) ? -1 : 1, sy = a.y <= b.y ? -1 : 1;
+          var sh = (horiz ? ox : oy) / 2 + 2;
+          var fa = a.ddf ? 0 : (b.ddf ? 1 : 0.5), fb = b.ddf ? 0 : (a.ddf ? 1 : 0.5);
+          if (horiz) { a.x += sx * sh * 2 * fa; b.x -= sx * sh * 2 * fb; } else { a.y += sy * sh * 2 * fa; b.y -= sy * sh * 2 * fb; }
+        }
+      }
+      nodes.forEach(function (n) { if (!n.ddf) { n.x = Math.max(mx + n.r, Math.min(W - mx - n.r - 60, n.x)); n.y = Math.max(my + n.r, Math.min(H - my - n.r, n.y)); } });
+      if (!moved) break;
+    }
+    // After the sim, coLinks hold node objects as source/target
+    var coDraw = coLinks.map(function (l) { return { s: l.source, t: l.target, a: l.a, b: l.b }; });
+    var edgeData = ddfLinks.map(function (l) { return { s: l.source, t: l.target, f: l.f, w: width(l.f.total) }; });
+
+    var gCo = root.append('g').attr('aria-hidden', 'true');
+    coSel = gCo.selectAll('line').data(coDraw).join('line').attr('class', 'edge')
+      .attr('x1', function (d) { return d.s.x; }).attr('y1', function (d) { return d.s.y; })
+      .attr('x2', function (d) { return d.t.x; }).attr('y2', function (d) { return d.t.y; }).attr('stroke-width', 0.6);
+    var gE = root.append('g').attr('aria-hidden', 'true');
+    edgeSel = gE.selectAll('line').data(edgeData).join('line').attr('class', 'edge').attr('stroke-linecap', 'round')
+      .attr('x1', function (d) { return d.s.x; }).attr('y1', function (d) { return d.s.y; })
+      .attr('x2', function (d) { return d.t.x; }).attr('y2', function (d) { return d.t.y; })
+      .attr('stroke-width', function (d) { return d.w; });
+
+    var gH = root.append('g').attr('aria-hidden', 'true');
+    hitSel = gH.selectAll('line').data(edgeData).join('line').attr('class', 'hit').attr('stroke-width', 14)
+      .attr('x1', function (d) { return d.s.x; }).attr('y1', function (d) { return d.s.y; })
+      .attr('x2', function (d) { return d.t.x; }).attr('y2', function (d) { return d.t.y; })
+      .on('mouseenter', function (e, d) { mouse = { x: e.clientX, y: e.clientY }; edgeHoverId = d.f.id; refresh(); })
+      .on('mousemove', function (e) { mouse = { x: e.clientX, y: e.clientY }; placeTip(); })
+      .on('mouseleave', function () { edgeHoverId = null; refresh(); })
+      .on('click', function (e, d) { e.stopPropagation(); mouse = { x: e.clientX, y: e.clientY }; pinnedId = d.f.id; edgeHoverId = d.f.id; refresh(); });
+    var gN = root.append('g');
+    nodeSel = gN.selectAll('g').data(nodes).join('g').attr('class', 'node')
+      .attr('transform', function (n) { return 'translate(' + n.x + ',' + n.y + ')'; })
+      .attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', function (n) {
+        if (n.ddf) return 'Doris Duke Foundation, the center of the network';
+        return n.name + ', ' + n.progs.map(function (p) { return PROG_NAME[p]; }).join(' and ') + ', ' + funders[n.id].inits.length + (funders[n.id].inits.length === 1 ? ' initiative' : ' initiatives') + ' shared with DDF, ' + endowPlain(n.id);
+      });
+    nodeSel.append('title').text(function (n) { return n.ddf ? 'Doris Duke Foundation' : n.name; });
+    nodeSel.each(function (n) {
+      var g = d3.select(this);
+      var sh = g.append('g').attr('class', 'shape');
+      shapeEls[n.id] = sh.node();
+      if (n.ddf) {
+        sh.append('circle').attr('r', n.r).attr('fill', 'var(--fg)');
+      } else if (n.progs.length === 1) {
+        if (endowValue(n.id)) sh.append('circle').attr('r', n.r).attr('fill', PROG_VAR[n.progs[0]]).attr('stroke', 'var(--node-stroke)').attr('stroke-width', 1);
+        else sh.append('circle').attr('r', n.r).attr('fill', 'var(--stage)').attr('stroke', PROG_VAR[n.progs[0]]).attr('stroke-width', 1.5).attr('stroke-dasharray', '2 2');
+      } else {
+        var arc = d3.arc().innerRadius(0).outerRadius(n.r);
+        n.progs.forEach(function (p, i) {
+          sh.append('path').attr('fill', PROG_VAR[p]).attr('stroke', 'var(--node-stroke)').attr('stroke-width', 1)
+            .attr('d', arc({ startAngle: i * 2 * Math.PI / n.progs.length, endAngle: (i + 1) * 2 * Math.PI / n.progs.length }));
+        });
+      }
+      g.append('circle').attr('class', 'ring').attr('r', n.r + 4);
+      var li = labelInfo(n), ux = li.ux, uy = li.uy, anchor = li.anchor;
+      var off = n.r + 6;
+      var tx = anchor === 'middle' ? 0 : (anchor === 'start' ? off : -off);
+      var ty = anchor === 'middle' ? (uy >= 0 ? off + 9 : -off - 3) : 4;
+      if (n.ddf) { tx = 0; ty = n.r + 18; anchor = 'middle'; }
+      g.append('text').attr('class', n.ddf ? 'ddf-label' : '').attr('text-anchor', anchor).attr('x', tx).attr('y', ty)
+        .text(n.ddf ? 'Doris Duke Foundation' : n.short);
+    });
+    nodeSel.on('mouseenter', function (e, n) { hoverId = n.id; refresh(); })
+      .on('mouseleave', function () { hoverId = null; refresh(); })
+      .on('focus', function (e, n) { hoverId = n.id; refresh(); })
+      .on('blur', function () { hoverId = null; refresh(); })
+      .on('click', function (e, n) { e.stopPropagation(); pinnedId = pinnedId === n.id ? null : n.id; refresh(); })
+      .on('keydown', function (e, n) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pinnedId = pinnedId === n.id ? null : n.id; refresh(); if (pinnedId && !card.hidden) card.querySelector('.x').focus(); }
+        if (e.key === 'Escape') { pinnedId = null; refresh(); }
+      });
+
+    zoom = d3.zoom().scaleExtent([0.6, 5])
+      .filter(function (e) { return e.type === 'wheel' ? (e.ctrlKey || e.metaKey) : !e.button; })
+      .on('zoom', function (e) { root.attr('transform', e.transform); placeTip(); placeCard(); });
+    svg.call(zoom).on('dblclick.zoom', null);
+    svg.style('touch-action', 'pan-y pinch-zoom');
+    svg.on('click', function () { pinnedId = null; refresh(); });
+    refresh();
+  }
+
+  document.getElementById('zin').addEventListener('click', function () { svg.transition().duration(200).call(zoom.scaleBy, 1.4); });
+  document.getElementById('zout').addEventListener('click', function () { svg.transition().duration(200).call(zoom.scaleBy, 1 / 1.4); });
+  document.getElementById('reset').addEventListener('click', function () {
+    pinnedId = null; hoverId = null; activeProg = null; if (typeof stopPlay === 'function') { stopPlay(); setM(null); }
+    svg.transition().duration(200).call(zoom.transform, d3.zoomIdentity);
+    refresh();
+  });
+  legend.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-prog]'); if (!b) return;
+    activeProg = activeProg === b.dataset.prog ? null : b.dataset.prog; pinnedId = null; refresh();
+  });
+  var toggle = document.getElementById('toggle');
+  toggle.addEventListener('click', function () {
+    var showTable = toggle.getAttribute('aria-pressed') !== 'true';
+    toggle.setAttribute('aria-pressed', showTable ? 'true' : 'false');
+    toggle.textContent = showTable ? 'View as graph' : 'View as table';
+    document.getElementById('tableView').hidden = !showTable;
+    document.getElementById('graphView').hidden = showTable;
+    if (!showTable) build();
+  });
+
+  // Timeline controls: one continuous bar from Jan 2009 to Dec 2026
+  var playBtn = document.getElementById('play'), allBtn = document.getElementById('allyears'), tlPanel = document.getElementById('tlPanel');
+  var scrub = document.getElementById('scrub'), fillEl = document.getElementById('tlFill'), marksEl = document.getElementById('tlMarks'), ticksEl = document.getElementById('tlTicks'), readout = document.getElementById('tlRead');
+  var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var timer2 = null;
+  // Years with no new grant are left off the axis, so every year shown has something new in it.
+  var YEARLIST = INITS.map(function (i) { return i.year; }).filter(function (y, k, a) { return a.indexOf(y) === k; }).sort(function (a, b) { return a - b; });
+  var C_MAX = YEARLIST.length - 1;
+  var mToC = function (m) { return YEARLIST.indexOf(T0 + Math.floor(m / 12)); };
+  var cToM = function (c) { return (YEARLIST[c] - T0) * 12 + 11; }; // a year's point = the end of that year
+  scrub.min = 0; scrub.max = C_MAX; scrub.step = 1; scrub.value = C_MAX;
+  var frac = function (c) { return c / C_MAX; };
+  ticksEl.innerHTML = YEARLIST.map(function (y, k) { return '<span class="tick" style="--p:' + frac(k) + '">' + y + '</span>'; }).join('');
+  var perYear = {}, seen = {};
+  INITS.forEach(function (i) { perYear[i.year] = (perYear[i.year] || 0) + 1; });
+  marksEl.innerHTML = INITS.map(function (i) {
+    var j = seen[i.year] = (seen[i.year] || 0) + 1, o = (j - 1 - (perYear[i.year] - 1) / 2) * 12;
+    return '<span class="mark" style="--o:' + o + 'px;--p:' + frac(mToC(i.m)) + ';background:' + PROG_VAR[i.prog] + '" title="' + esc(i.name) + ', ' + esc(i.when) + '"></span>';
+  }).join('');
+  function fmtTotal(v) { return v >= 1000 ? '$' + (v / 1000).toFixed(2).replace(/\.?0+$/, '') + 'B' : '$' + (Math.round(v * 10) / 10) + 'M'; }
+  function label(m) { return String(T0 + Math.floor(m / 12)); }
+  function renderPanel() {
+    var upto = INITS.filter(function (i) { return tM === null || i.m <= tM; });
+    var fCount = funderList.filter(function (f) { return tM === null || f.first <= tM; }).length;
+    var total = upto.filter(function (i) { return !NOTOTAL[i.id]; }).reduce(function (s, i) { return s + i.amt; }, 0);
+    var html = '<div class="stats"><span><b>' + (tM === null ? 'All years' : 'Through ' + label(tM)) + '</b></span><span><b>' + fCount + '</b> funders</span><span><b>' + upto.length +
+      '</b> initiatives</span><span><b>' + fmtTotal(total) + '</b> committed (where a total is published)</span></div>';
+    var cy = tM === null ? null : curYear();
+    if (cy !== null) {
+      var thisYear = upto.filter(function (i) { return i.year === cy; });
+      var newF = funderList.filter(function (f) { return f.first <= tM && T0 + Math.floor(f.first / 12) === cy; }).length;
+      html += '<p style="margin:0">' + (thisYear.length ? '<b>' + thisYear.length + (thisYear.length === 1 ? ' initiative' : ' initiatives') + '</b> funded in ' + cy + ', bringing <b>' + newF + '</b> new ' + (newF === 1 ? 'funder' : 'funders') + ' (dashed rings on the graph).' : 'No new initiatives in ' + cy + '. Earlier ones are still shown.') + '</p>';
+    }
+    PROG_ORDER.forEach(function (p) {
+      var list = upto.filter(function (i) { return i.prog === p; }).sort(function (a, b) { return b.m - a.m; });
+      if (!list.length) return;
+      html += '<h3><span class="swatch" style="background:' + PROG_VAR[p] + '"></span>' + PROG_NAME[p] + '</h3><ul>' + list.map(function (i) {
+        var isNew = cy !== null && i.year === cy;
+        return '<li class="' + (isNew ? 'new' : (cy !== null ? 'old' : '')) + '">' + (isNew ? '<span class="badge">New</span>' : '') + esc(i.name) + ' &middot; ' + esc(i.when) + ' &middot; ' + esc(i.label) + ' &middot; ' + i.funders.length + (i.funders.length === 1 ? ' funder' : ' funders') + ' besides DDF</li>';
+      }).join('') + '</ul>';
+    });
+    tlPanel.innerHTML = html;
+  }
+  function setM(m) {
+    tM = m;
+    var shown = m === null ? C_MAX : mToC(m);
+    scrub.value = shown;
+    scrub.setAttribute('aria-valuetext', m === null ? 'All years' : label(m));
+    fillEl.style.setProperty('--p', frac(shown));
+    readout.textContent = m === null ? 'All years' : label(m);
+    allBtn.setAttribute('aria-pressed', m === null ? 'true' : 'false');
+    marksEl.querySelectorAll('.mark').forEach(function (el, k) { el.classList.toggle('on', m === null || INITS[k].year <= T0 + Math.floor(m / 12)); });
+    if (pinnedId && pinnedId !== 'ddf' && !isVis({ id: pinnedId })) pinnedId = null;
+    if (edgeSel) edgeSel.attr('stroke-width', function (d) { return wFor(d.f); });
+    card.dataset.id = '';
+    renderPanel(); if (nodeSel) refresh();
+  }
+  function stopPlay() { clearInterval(timer2); timer2 = null; playBtn.innerHTML = '&#9654; Play'; playBtn.setAttribute('aria-label', 'Play timeline'); }
+  function startPlay() {
+    if (tM === null || mToC(tM) >= C_MAX) setM(0);
+    playBtn.innerHTML = '&#10074;&#10074; Pause'; playBtn.setAttribute('aria-label', 'Pause timeline');
+    timer2 = setInterval(function () {
+      var nc = Math.min(C_MAX, mToC(tM) + 1);
+      setM(cToM(nc));
+      if (nc >= C_MAX) stopPlay();
+    }, 1000);
+  }
+  scrub.addEventListener('input', function () { stopPlay(); setM(cToM(+scrub.value)); });
+  playBtn.addEventListener('click', function () { if (timer2) stopPlay(); else startPlay(); });
+  allBtn.addEventListener('click', function () { stopPlay(); setM(null); });
+  var popBtn = document.getElementById('popBtn'), popEl = document.getElementById('pop');
+  function setPop(open) { popEl.hidden = !open; popBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  popBtn.addEventListener('click', function () { setPop(popEl.hidden); });
+  document.getElementById('popClose').addEventListener('click', function () { setPop(false); popBtn.focus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !popEl.hidden) { setPop(false); popBtn.focus(); } });
+  document.addEventListener('click', function (e) { if (!popEl.hidden && !document.getElementById('popWrap').contains(e.target)) setPop(false); });
+  setM(null);
+
+  build();
+  var lastW = stage.clientWidth, timer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (document.getElementById('graphView').hidden) return;
+      if (Math.abs(stage.clientWidth - lastW) > 40) { lastW = stage.clientWidth; build(); }
+    }, 250);
+  });
+})();
+</script>
