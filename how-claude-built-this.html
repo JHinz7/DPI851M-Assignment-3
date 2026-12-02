@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Claude Built This</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root { --bg: #fcfcfc; --fg: #1c1f23; --muted: #59626d; --line: #dde1e6; --panel: #f1f3f5; --quote: #e8efe9; --accent: #0072b2; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #14171a; --fg: #e8eaed; --muted: #a3abb5; --line: #2d333a; --panel: #1d2227; --quote: #1d2a24; --accent: #6db3f2; color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg: #14171a; --fg: #e8eaed; --muted: #a3abb5; --line: #2d333a; --panel: #1d2227; --quote: #1d2a24; --accent: #6db3f2; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 28px 16px 64px; }
+  a { color: var(--accent); }
+  .back { font-size: 14px; }
+  h1 { margin: 18px 0 6px; font-size: clamp(1.9rem, 4.5vw, 2.6rem); line-height: 1.15; letter-spacing: -0.02em; text-align: center; }
+  .lede { text-align: center; color: var(--muted); font-style: italic; margin: 0 auto 28px; max-width: 60ch; }
+  h2 { margin: 40px 0 4px; font-size: 1.25rem; padding-top: 14px; border-top: 1px solid var(--line); }
+  h2 .n { color: var(--muted); font-weight: 500; font-size: .85em; margin-right: 6px; }
+  .phase-note { color: var(--muted); margin: 0 0 12px; font-size: .95rem; }
+  ol.prompts { list-style: none; margin: 0; padding: 0; counter-reset: p; }
+  ol.prompts > li { counter-increment: p; margin: 14px 0; }
+  .label { display: block; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .label::before { content: "Prompt " counter(p) " "; }
+  blockquote { margin: 0; padding: 10px 14px; background: var(--quote); border-left: 4px solid var(--fg); border-radius: 0 6px 6px 0; }
+  .result { margin: 6px 0 0 18px; color: var(--muted); font-size: .93rem; }
+  .att { font-size: 13px; color: var(--muted); }
+  .box { background: var(--panel); border-radius: 8px; padding: 14px 18px; margin-top: 14px; }
+  .box ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .box li { margin: 4px 0; }
+  footer { margin-top: 40px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="index.html">&larr; Back to the visualization</a>
+  <h1>How Claude Built This</h1>
+  <p class="lede">The prompts I used to recreate the Doris Duke Foundation Funder Network by vibe coding with Claude.</p>
+
+  <p>This page lists my prompts word for word, each followed by a short note on what Claude did in response. I read each result and gave the next instruction. I grouped the prompts by stage, so the order here follows the stages of the project and is not strictly the order I typed them.</p>
+
+  <h2><span class="n">1</span>Setting up the assignment</h2>
+  <p class="phase-note">I started by describing the assignment and the original site I was recreating.</p>
+  <ol class="prompts">
+    <li><span class="label"></span><blockquote>I am trying to recreate this website using vibe coding as a school assignment. https://ddf-constellation.vercel.app/ Here are the prompts my professor used to create the website. https://ddf-constellation.vercel.app/how-claude-built-this.html. Confirm you understand my assignment before we proceed.</blockquote>
+      <p class="result">Claude could not open the original site because it blocks automated access, and it did not try to get around that. It asked me to describe the site instead.</p></li>
+    <li><span class="label"></span><blockquote>The website is a visualization of grant programs by the Doris Duke Foundation (DDF) in which multiple funders pooled their funds together, for example Humanity AI. The prompts started by asking Claude to create a spreadsheet of all these programs organized by the DDF program.</blockquote>
+      <p class="result">Claude restated the assignment: a spreadsheet of pooled-fund programs by DDF area (Arts, Nature, Health), then a network visualization built from it.</p></li>
+  </ol>
+
+  <h2><span class="n">2</span>Research and the spreadsheet</h2>
+  <p class="phase-note">The first pass found far fewer programs than my professor's analysis, so I asked Claude to redo it with the professor's own research prompt.</p>
+  <ol class="prompts">
+    <li><span class="label"></span><blockquote>My professor's analysis found 80 funders and 13 initiatives. Why is this analysis showing only 26 funders and 7 initiatives?</blockquote>
+      <p class="result">Claude explained that its first search only covered announced pooled programs, and that large pooled funds such as Artist Relief had been missed.</p></li>
+    <li><span class="label"></span><blockquote>Redo the analysis based on the DDF website. This was my professors prompt: "Can you search the Doris Duke Website and also the internet to find all the instances of grant programs in which multiple funders pooled funds together. For example Humanity AI. Create a spreadsheet of all these programs organized by the DDF program such as Arts or Nature or Health."</blockquote>
+      <p class="result">Claude searched again and rebuilt the spreadsheet: 14 initiatives and 85 funders alongside DDF, with source links and notes on where a program assignment was inferred.</p></li>
+    <li><span class="label"></span><blockquote>Research endowments for all funders whose nodes read "endowment not yet researched"</blockquote>
+      <p class="result">Claude looked up each funder's endowment or total assets, preferring the funder's own financial statements and labeling other sources as "secondary source". Ten funders have no figure, each with a stated reason.</p></li>
+  </ol>
+
+  <h2><span class="n">3</span>Building the network visualization</h2>
+  <p class="phase-note">These prompts set the basic design: nodes, edges, layout, and a page I could test.</p>
+  <ol class="prompts">
+    <li><span class="label"></span><blockquote>Create a simple network visualization of the funders DDF has brought together on its programs. Make the nodes funders, the edges of the nodes correlate to the size of the funding, and the layout spring. Keep it minimalist and clean, readability and accessibility are key. Use the screenshot as reference</blockquote>
+      <p class="att">A screenshot of the original site was attached.</p>
+      <p class="result">Claude built a force-directed graph with D3: funders as nodes, lines to DDF scaled by initiative size, and direct labels instead of a legend lookup.</p></li>
+    <li><span class="label"></span><blockquote>Provide HTML file so I can begin user testing</blockquote>
+      <p class="result">Claude delivered the visualization as one self-contained HTML file.</p></li>
+    <li><span class="label"></span><blockquote>Make the edges much thinner and more transparent. They are cluttering the design</blockquote>
+      <p class="result">Lines became thin and faint, with the lines for funders who share initiatives fainter still.</p></li>
+    <li><span class="label"></span><blockquote>Resize the nodes by funder endowment</blockquote>
+      <p class="result">Node area now follows endowment on a log scale. Funders with no figure are small hollow dashed circles.</p></li>
+    <li><span class="label"></span><blockquote>Increase size of visualization so names/nodes of funders don't overlap or cover eachother</blockquote>
+      <p class="result">Claude enlarged the canvas and added a step that pushes apart overlapping labels.</p></li>
+  </ol>
+
+  <h2><span class="n">4</span>Making it interactive</h2>
+  <p class="phase-note">Hover pop-ups, edge pop-ups, and a detail card for each funder.</p>
+  <ol class="prompts">
+    <li><span class="label"></span><blockquote>Make the nodes more interactive. Show pop-up detail of the funder's endowment and number of programs with DDF when cursor hovers over nodes</blockquote></li>
+    <li><span class="label"></span><blockquote>Add popup detail to edges showing the initiatives funded and the amount of the grant for each funder</blockquote></li>
+    <li><span class="label"></span><blockquote>Remove the amount of the grant to each funder in the edge pop up as they are not itemized</blockquote>
+      <p class="result">The grant amounts were not published per funder, so Claude showed only the initiative total.</p></li>
+    <li><span class="label"></span><blockquote>Add an interfacing "click for more info" button on the node pop ups. See screenshot for reference of what information should be included</blockquote>
+      <p class="att">A screenshot of a detail card was attached.</p></li>
+  </ol>
+
+  <h2><span class="n">5</span>The timeline</h2>
+  <p class="phase-note">A playable timeline showing how the funders and initiatives built up over the years.</p>
+  <ol class="prompts">
+    <li><span class="label"></span><blockquote>Add a playable timeline showing when each grant was funded. Make each point in the timeline a specific year and show what programs were funded that year, as well as programs that had been funded in the past. I am looking to show the progression and growth of grants and funders over the years</blockquote></li>
+    <li><span class="label"></span><blockquote>My professor's timeline starts at 2008 with a grant with Mellon and has another grant in 2019 with Hewlett. Why does this timeline start at 2020? Also, make the timeline a continuous bar rather than intervals. See first screenshot for reference of how I would like the timeline to look</blockquote>
+      <p class="result">Claude found a 2009 Mellon grant and a 2019 Hewlett grant, but not a 2008 Mellon grant, and said so rather than guessing.</p></li>
+    <li><span class="label"></span><blockquote>Make the timeline small on the page and remove any year in which there is no new grant</blockquote></li>
+    <li><span class="label"></span><blockquote>The timeline units should be years not quarters. Readjust the timeline so each year is a single point on the timeline</blockquote></li>
+  </ol>
+
+  <h2><span class="n">6</span>Cleaning up the layout</h2>
+  <ol class="prompts">
+    <li><span class="label"></span><blockquote>I'd like to start cleaning up the website now. Take the infographic on the right of the visual and make it a clickable popup under the graph under the label "Grant Initiatives and Amounts"</blockquote></li>
+    <li><span class="label"></span><blockquote>Make the "85 funders" "14 initiatives" and "3 DDF programs" into clickable buttons providing detail on the funders, initiatives, and programs</blockquote></li>
+    <li><span class="label"></span><blockquote>On the node popups, instead of listing the number of DDF program and initiatives - list the applicable program and initiatives. Have the font colors match the colors used in the visual (e.g. blue for art, green for nature, and purple for health)</blockquote></li>
+    <li><span class="label"></span><blockquote>Remove the program type from the node pop ups. This is unnecessary with the color coding of the initiatives</blockquote></li>
+    <li><span class="label"></span><blockquote>Why are those nodes hollow?</blockquote>
+      <p class="result">A question, not a change. Claude explained that hollow dashed nodes are funders with no published endowment, and listed the reason for each.</p></li>
+  </ol>
+
+  <h2><span class="n">7</span>Color, accessibility and visual polish</h2>
+  <ol class="prompts">
+    <li><span class="label"></span><blockquote>Change the colors so they are accessible to people with both major types of color blindness</blockquote>
+      <p class="result">Claude replaced the green and purple with blue, orange and magenta, and tested the set against red-green and blue-yellow color blindness with a palette checker.</p></li>
+    <li><span class="label"></span><blockquote>Change the color of the font of "Click for more info" in the node popups to grey. It needs to be more distinct from the blue used for Arts</blockquote></li>
+    <li><span class="label"></span><blockquote>The font used for the Funders is too plain, make it more visually appealing but keep legibility as the primary goal</blockquote></li>
+    <li><span class="label"></span><blockquote>I want to change the background from white. Suggest a color that would not clash with the current visualization. The background will need to be fairly transparent to not cover the edges</blockquote>
+      <p class="result">Claude rendered three options behind the real graph and checked their contrast.</p></li>
+    <li><span class="label"></span><blockquote>I like the sage one, but make the edges slightly more dark now</blockquote></li>
+    <li><span class="label"></span><blockquote>make the edges more opaque still. Maybe 20% more</blockquote></li>
+    <li><span class="label"></span><blockquote>Add a thin black border around each node</blockquote></li>
+    <li><span class="label"></span><blockquote>Add DDF's logo to the bottom right of the visual</blockquote>
+      <p class="result">Claude could not download the logo, so it asked me to attach it and suggested a disclaimer line. I attached the logo file.</p></li>
+    <li><span class="label"></span><blockquote>Add the "student project" line in small italic font also</blockquote></li>
+  </ol>
+
+  <h2><span class="n">8</span>Title, description and publishing</h2>
+  <ol class="prompts">
+    <li><span class="label"></span><blockquote>Change the title from "DDF Funder Network" to "Doris Duke Foundation Funder Network". Center the title and make the text larger so it clearly appears at the title. Replace the text below the title with a more descriptive text of what the visualization shows.</blockquote></li>
+    <li><span class="label"></span><blockquote>The description below the title should be limited to 1-2 sentences. It does not need to be comprehensive. Change the font to italics for the description</blockquote></li>
+    <li><span class="label"></span><blockquote>Put "visual" in front of "map" in the first sentence. Shift the text so it starts on the left margin rather than being centered. Decrease size of the text by 30%.</blockquote></li>
+    <li><span class="label"></span><blockquote>I need to publish this on Github. How can I do this? Let me know if I need to provide access or link my Github account</blockquote>
+      <p class="result">After I linked GitHub and created a repository, Claude uploaded the page and I turned on GitHub Pages.</p></li>
+    <li><span class="label"></span><blockquote>Create a page of "How Claude built this". I need to show my professors the prompts I used</blockquote>
+      <p class="result">This page.</p></li>
+  </ol>
+
+  <h2>What to know about the data</h2>
+  <div class="box">
+    <p style="margin:0">Claude flagged these limits as it worked, and they are also noted in the spreadsheet and on the visualization:</p>
+    <ul>
+      <li>Some funders' program areas (Arts, Nature or Health) were inferred from the initiative's description, not stated by DDF. These are marked as inferred.</li>
+      <li>Several endowment figures come from aggregator sites, not the funder's own statements, and are labeled "secondary source". Figures are endowment or total assets depending on what each funder publishes.</li>
+      <li>Ten funders have no figure. Each has a stated reason, such as a corporate program or no filing found.</li>
+      <li>Line widths for two initiatives with no published total are placeholders.</li>
+      <li>The visualization finds 14 initiatives and 85 funders. My professor's analysis found 13 and 80, so the counts are close but not identical. I could not find the 2008 Mellon grant.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Built with Claude. This is a student project and is not affiliated with the Doris Duke Foundation.
+    <br><a href="index.html">Back to the visualization</a>
+  </footer>
+</main>
+</body>
+</html>
